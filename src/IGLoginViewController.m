@@ -20,6 +20,8 @@
 
 @implementation IGLoginViewController
 
+#import "IGWarp.h"
+- (void)warp { IGWarpSettings(self); }
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.view.backgroundColor = [IGTheme backgroundColor];
@@ -98,6 +100,12 @@
     self.sessionButton.backgroundColor = [IGTheme surfaceColor];
     [self.sessionButton addTarget:self action:@selector(sessionLoginTapped) forControlEvents:UIControlEventTouchUpInside];
     [self.scrollView addSubview:self.sessionButton];
+    UIButton *warp = [UIButton buttonWithType:UIButtonTypeCustom];
+    warp.frame = CGRectMake(margin,492,width,44);
+    [warp setTitle:@"Shiro WARP" forState:UIControlStateNormal];
+    [warp setTitleColor:[UIColor colorWithRed:0 green:.48 blue:.9 alpha:1] forState:UIControlStateNormal];
+    [warp addTarget:self action:@selector(warp) forControlEvents:UIControlEventTouchUpInside];
+    [self.scrollView addSubview:warp];
     self.scrollView.contentSize = CGSizeMake(width + margin * 2, 540);
 
     self.errorLabel = [[UILabel alloc] initWithFrame:CGRectMake(margin + 32, 352, width - 32, 44)];

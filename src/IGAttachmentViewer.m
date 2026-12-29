@@ -1,4 +1,5 @@
 #import "IGAttachmentViewer.h"
+#import "IGWarp.h"
 #import "IGImageLoader.h"
 #import <MediaPlayer/MediaPlayer.h>
 
@@ -107,7 +108,9 @@
     _zoom.contentSize = _zoom.bounds.size;
     _status.text = @"Загрузка…";
     if (media.videoURL.length) {
-        _player = [[MPMoviePlayerController alloc] initWithContentURL:[NSURL URLWithString:media.videoURL]];
+        NSURL *remote = IGWarpMediaURL([NSURL URLWithString:media.videoURL]);
+        if (!remote) return;
+        _player = [[MPMoviePlayerController alloc] initWithContentURL:remote];
         _player.view.frame = _photo.bounds;
         _player.view.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
         _player.controlStyle = MPMovieControlStyleEmbedded;

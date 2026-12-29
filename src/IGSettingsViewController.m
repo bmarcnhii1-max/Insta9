@@ -1,4 +1,5 @@
 #import "IGSettingsViewController.h"
+#import "IGWarp.h"
 #import "IGAPIClient.h"
 #import "IGImageLoader.h"
 #import "IGSession.h"
@@ -20,8 +21,10 @@
     return self;
 }
 
+- (void)warp { IGWarpSettings(self); }
 - (void)viewDidLoad {
     [super viewDidLoad];
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"WARP" style:UIBarButtonItemStylePlain target:self action:@selector(warp)];
     self.title = @"Настройки";
     self.navigationItem.titleView = [IGTheme titleViewWithText:@"Настройки"];
     self.view.backgroundColor = [IGTheme backgroundColor];

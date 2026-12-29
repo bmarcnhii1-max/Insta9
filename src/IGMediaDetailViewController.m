@@ -1,4 +1,5 @@
 #import "IGMediaDetailViewController.h"
+#import "IGWarp.h"
 #import "IGAPIClient.h"
 #import "IGProfileAPI.h"
 #import "IGSharePanel.h"
@@ -361,7 +362,7 @@
 
 - (void)playVideoTapped {
     if (!self.currentItem.videoURL.length) return;
-    NSURL *url = [NSURL URLWithString:self.currentItem.videoURL];
+    NSURL *url = IGWarpMediaURL([NSURL URLWithString:self.currentItem.videoURL]);
     if (!url) return;
     MPMoviePlayerViewController *player = [[MPMoviePlayerViewController alloc] initWithContentURL:url];
     [self presentMoviePlayerViewControllerAnimated:player];
@@ -425,7 +426,7 @@
                                        (__bridge_retained void *)self);
         return;
     }
-    NSURL *url = item.videoURL.length ? [NSURL URLWithString:item.videoURL] : nil;
+    NSURL *url = item.videoURL.length ? IGWarpMediaURL([NSURL URLWithString:item.videoURL]) : nil;
     if (!url.host.length || ![url.scheme.lowercaseString isEqualToString:@"https"]) {
         [self notify:@"Видео недоступно"];
         return;

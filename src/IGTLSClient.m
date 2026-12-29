@@ -1,4 +1,5 @@
 #import "IGTLSClient.h"
+#import "IGWarp.h"
 #import <Security/Security.h>
 #import "mbedtls/ssl.h"
 #import "mbedtls/entropy.h"
@@ -12,7 +13,7 @@
 #include <netdb.h>
 
 // Use the device's trust anchors and hostname policy before sending any HTTP data.
-static BOOL IGServerTrusted(const mbedtls_ssl_context *ssl, NSString *host) {
+BOOL IGServerTrusted(const mbedtls_ssl_context *ssl, NSString *host) {
     if (!host.length) return NO;
     NSMutableArray *chain = [NSMutableArray array];
     for (const mbedtls_x509_crt *cert = mbedtls_ssl_get_peer_cert(ssl); cert; cert = cert->next) {
@@ -85,6 +86,7 @@ static NSData *insta9_decode_chunked(NSData *raw) {
                   headers:(NSDictionary *)headers
                      body:(NSData *)body
                completion:(void (^)(NSInteger status, NSDictionary *respHeaders, NSData *data, NSError *error))completion {
+    BOOL viaWarp = IGWarpEnabled();
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         NSInteger status = 0;
         NSDictionary *respHeaders = @{};
@@ -165,7 +167,10 @@ static NSData *insta9_decode_chunked(NSData *raw) {
             ret = mbedtls_ssl_setup(&ssl, &conf);
         }
         if (ret == 0) ret = mbedtls_ssl_set_hostname(&ssl, [host UTF8String]);
-        if (ret == 0) ret = mbedtls_net_connect(&net, [host UTF8String], "443", MBEDTLS_NET_PROTO_TCP);
+        if (ret == 0 && (viaWarp || IGWarpEnabled())) {
+            net.fd = IGWarpOpen(host);
+            if (net.fd < 0) ret = MBEDTLS_ERR_NET_CONNECT_FAILED;
+        } else if (ret == 0) ret = mbedtls_net_connect(&net, [host UTF8String], "443", MBEDTLS_NET_PROTO_TCP);
         if (ret == 0) {
             struct timeval tv;
             tv.tv_sec = 30;

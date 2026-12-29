@@ -1,5 +1,6 @@
 #import "IGAPIClient.h"
 #import "IGTLSClient.h"
+#import "IGWarp.h"
 #import <UIKit/UIKit.h>
 #import "IGProtocol.h"
 #import "IGSession.h"
@@ -349,7 +350,7 @@ static NSString *IGPathSegment(id v) { return [IGProtocol queryEncode:IGStringVa
             isFormContent = YES;
         }
     }
-    if (useTLS) {
+    if (useTLS || IGWarpEnabled()) {
         NSMutableDictionary *tlsHeaders = [headers mutableCopy];
         if (isFormContent) tlsHeaders[@"Content-Type"] = @"application/x-www-form-urlencoded; charset=UTF-8";
         [IGTLSClient sendWithMethod:method URLString:urlString headers:tlsHeaders body:httpBody

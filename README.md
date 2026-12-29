@@ -1,6 +1,10 @@
 # Insta9
 
-[Русский](README.ru.md) · [Download v0.1.0 Beta](https://github.com/bmarcnhii1-max/Insta9/releases/tag/v0.1.0-beta)
+[Русский](README.ru.md) · [Experimental WARP release](https://github.com/bmarcnhii1-max/Insta9/releases/tag/v0.2.0-warp1)
+
+**WARP preview:** tap Shiro WARP at login or WARP in Settings. Off by default. Consent registers a Cloudflare device directly; its keys stay in Keychain. New API and media requests use in-process streams, with no system VPN or daemon. DNS stays on the system resolver. Existing connections may continue. Media uses a loopback relay; redirects and some playback formats are unsupported. Toggle off/on to retry. Live registration and playback are untested.
+
+Combined work: [GPLv3](LICENSE). Includes [Shiro v1.4.0-stable](https://github.com/sqmrak/shiro/tree/689053667e4f93026dc9f120b8699bc3746023db) core and registration roots by @sqmrak, plus [OpenSSL 3.5.9](https://github.com/openssl/openssl/releases/tag/openssl-3.5.9) (Apache-2.0). Build on Linux with the meow toolchain, curl, Perl and make. The build script downloads and verifies OpenSSL.
 
 An unofficial, native Instagram client for **legacy iPhones, iPads and iPod touch**. Built with Objective-C and UIKit, Insta9 connects directly from your device.
 
@@ -57,7 +61,7 @@ Session data is stored in the iOS Keychain after validation. Never share passwor
 Install [meow](https://github.com/sqmrak/meow) and configure the legacy iOS toolchain with an iOS 9.2 SDK you are entitled to use. Run from the repository root:
 
 ```sh
-meow build
+bash tools/build-shiro.sh
 python3 -B -m unittest discover -s tests -p '*test*.py'
 ```
 
@@ -70,4 +74,4 @@ python3 -B -m unittest discover -s tests -p '*test*.py'
 - [instagrapi](https://github.com/subzeroid/instagrapi) — reference for mobile API behavior.
 - [Mbed TLS 2.28.8](https://github.com/Mbed-TLS/mbedtls/tree/v2.28.8) — vendored subset under its [own license](src/mbedtls/LICENSE), distributed here under Apache-2.0. Upstream notices are retained.
 
-Original Insta9 code: [MIT](LICENSE). Instagram is a trademark of Meta. This project is independent and is not affiliated with or endorsed by Instagram or Meta.
+Original pre-WARP code: [MIT](LICENSE-MIT). Instagram is a trademark of Meta. This project is independent and is not affiliated with or endorsed by Instagram or Meta.

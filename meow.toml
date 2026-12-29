@@ -9,12 +9,13 @@ info_plist = "Info.plist"
 resources = "Resources"
 entitlements = "entitlements.plist"
 frameworks = ["Foundation", "UIKit", "CoreGraphics", "Security", "ImageIO", "QuartzCore", "MediaPlayer", "AudioToolbox", "AVFoundation", "CoreMedia", "MobileCoreServices"]
-cflags = ["-Isrc/mbedtls/include"]
+cflags = ["-Isrc/mbedtls/include", "-Ivendor/shiro/core/base", "-Ivendor/shiro/core/crypto", "-Ivendor/shiro/core/dpi", "-Ivendor/shiro/core/json", "-Ivendor/shiro/core/net", "-Ivendor/shiro/core/routing", "-Ivendor/shiro/core/warp", "-Ivendor/shiro/core/wireguard", "-Ibuild/warp/include"]
+ldflags = ["build/warp/libshiro.a", "build/warp/libssl.a", "build/warp/libcrypto.a"]
 
 [package]
 id = "local.insta9"
 name = "insta9"
-version = "0.1.0"
+version = "0.2.0~warp1"
 description = "Insta9 - unofficial Instagram client for legacy iOS (beta)"
 maintainer = "Insta9 contributors"
 section = "Applications"

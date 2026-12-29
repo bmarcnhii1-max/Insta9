@@ -1,4 +1,5 @@
 #import "IGDirectViewControllers.h"
+#import "IGWarp.h"
 #import "IGPhotoPicker.h"
 #import "IGAPIClient.h"
 #import "IGErrorText.h"
@@ -704,7 +705,9 @@ static NSString *ChatPreview(IGChatItem *message) {
             else [self reloadMessages];
         }];
     } else if (item.playURL) {
-        MPMoviePlayerViewController *player = [[MPMoviePlayerViewController alloc] initWithContentURL:item.playURL];
+        NSURL *remote = IGWarpMediaURL(item.playURL);
+        if (!remote) return;
+        MPMoviePlayerViewController *player = [[MPMoviePlayerViewController alloc] initWithContentURL:remote];
         [self presentMoviePlayerViewControllerAnimated:player];
     }
 }

@@ -1,4 +1,5 @@
 #import "IGStoryViewerViewController.h"
+#import "IGWarp.h"
 #import "IGAPIClient.h"
 #import "IGErrorText.h"
 #import "IGImageLoader.h"
@@ -725,7 +726,7 @@ static UIImage *IGReelIcon(NSInteger index, BOOL active) {
     if ([[NSUserDefaults standardUserDefaults] boolForKey:@"IGDataSaver"] ||
         self.index + offset >= (NSInteger)self.items.count) return;
     IGMedia *next = self.items[self.index + offset];
-    NSURL *url = next.videoURL.length ? [NSURL URLWithString:next.videoURL] : nil;
+    NSURL *url = next.videoURL.length ? IGWarpMediaURL([NSURL URLWithString:next.videoURL]) : nil;
     if (![url.scheme.lowercaseString isEqualToString:@"https"] ||
         ![url.pathExtension.lowercaseString isEqualToString:@"mp4"]) return;
     NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:10];
@@ -782,7 +783,7 @@ static UIImage *IGReelIcon(NSInteger index, BOOL active) {
 }
 
 - (void)playVideoURL:(NSString *)urlString {
-    NSURL *url = urlString.length ? [NSURL URLWithString:urlString] : nil;
+    NSURL *url = urlString.length ? IGWarpMediaURL([NSURL URLWithString:urlString]) : nil;
     if (!url) { [self showFailure]; return; }
     NSURL *promote = nil;
     NSString *promotedURL = nil;

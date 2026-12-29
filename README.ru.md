@@ -1,6 +1,10 @@
 # Insta9
 
-[English](README.md) · [Скачать v0.1.0 Beta](https://github.com/bmarcnhii1-max/Insta9/releases/tag/v0.1.0-beta)
+[English](README.md) · [Скачать экспериментальную версию WARP](https://github.com/bmarcnhii1-max/Insta9/releases/tag/v0.2.0-warp1)
+
+**Shiro WARP** доступен на экране входа и в настройках. По умолчанию выключен. После согласия регистрация в Cloudflare идёт напрямую, ключи сохраняются в связке ключей. Новые запросы API и медиа проходят через ядро внутри Insta9 без системного VPN. DNS остаётся системным. Старые соединения могут продолжать работу. Для медиа используется локальный сервер на 127.0.0.1. Перенаправления и некоторые форматы видео не поддерживаются. При сбое выключите и включите WARP. Регистрацию и воспроизведение на устройстве пока не проверяли.
+
+Объединённая версия — [GPLv3](LICENSE). Включены ядро и сертификаты [Shiro v1.4.0-stable](https://github.com/sqmrak/shiro) от @sqmrak и [OpenSSL 3.5.9](https://github.com/openssl/openssl/releases/tag/openssl-3.5.9) (Apache-2.0). Для сборки в Linux нужны curl, Perl и make. Скрипт скачает и проверит OpenSSL.
 
 Неофициальный клиент Instagram для **старых iPhone, iPad и iPod touch**. Написан на Objective-C и UIKit. Подключается к Instagram напрямую с устройства.
 
@@ -57,7 +61,7 @@ py -3 session_file.py my-session.json # из готового JSON
 Установите [meow](https://github.com/sqmrak/meow) и настройте инструменты для старых версий iOS с правомерно полученным SDK 9.2. Из корня проекта выполните:
 
 ```sh
-meow build
+bash tools/build-shiro.sh
 python3 -B -m unittest discover -s tests -p '*test*.py'
 ```
 
@@ -67,4 +71,4 @@ python3 -B -m unittest discover -s tests -p '*test*.py'
 
 Инструмент сборки [meow](https://github.com/sqmrak/meow) от @sqmrak распространяется отдельно по GPL-3.0-only. При разработке использовались эмулятор [Brighton](https://github.com/sqmrak/brighton) и справочные материалы [instagrapi](https://github.com/subzeroid/instagrapi).
 
-Собственный код Insta9 — [MIT](LICENSE). Включённые файлы [Mbed TLS 2.28.8](https://github.com/Mbed-TLS/mbedtls/tree/v2.28.8) распространяются по [Apache-2.0](src/mbedtls/LICENSE). Instagram — товарный знак Meta. Проект независимый, без связи с Instagram или Meta.
+Исходный код Insta9 до интеграции WARP — [MIT](LICENSE-MIT). Включённые файлы [Mbed TLS 2.28.8](https://github.com/Mbed-TLS/mbedtls/tree/v2.28.8) распространяются по [Apache-2.0](src/mbedtls/LICENSE). Instagram — товарный знак Meta. Проект независимый, без связи с Instagram или Meta.

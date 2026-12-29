@@ -1,4 +1,5 @@
 #import "IGImageLoader.h"
+#import "IGWarp.h"
 #import <ImageIO/ImageIO.h>
 #import <CommonCrypto/CommonCrypto.h>
 
@@ -88,7 +89,7 @@ static const NSUInteger IGFileLimit = 1500;
         self.pending[key] = [NSMutableArray arrayWithObject:[completion copy]];
     }
 
-    NSURL *target = [NSURL URLWithString:url];
+    NSURL *target = IGWarpMediaURL([NSURL URLWithString:url]);
     if (!target) {
         @synchronized (self.pending) { [self.pending removeObjectForKey:key]; }
         completion(nil);
