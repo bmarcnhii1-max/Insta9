@@ -1,0 +1,15 @@
+build/
+*.log
+*.ipa
+*.deb
+*.pem
+*.p12
+*.mobileprovision
+*.key
+*.json
+*.sqlite*
+.env*
+__pycache__/
+*.pyc
+.DS_Store
+.superpowers/

@@ -1,0 +1,20 @@
+[project]
+name = "insta9"
+kind = "app"
+archs = ["armv7"]
+min_ios = "6.0"
+sdk = "9.2"
+arc = true
+info_plist = "Info.plist"
+resources = "Resources"
+entitlements = "entitlements.plist"
+frameworks = ["Foundation", "UIKit", "CoreGraphics", "Security", "ImageIO", "QuartzCore", "MediaPlayer", "AudioToolbox", "AVFoundation", "CoreMedia", "MobileCoreServices"]
+cflags = ["-Isrc/mbedtls/include"]
+
+[package]
+id = "local.insta9"
+name = "insta9"
+version = "0.1.0"
+description = "Insta9 - unofficial Instagram client for legacy iOS (beta)"
+maintainer = "Insta9 contributors"
+section = "Applications"
