@@ -2,7 +2,7 @@
 
 [Русский](README.ru.md) · [Download v0.1.0 Beta](https://github.com/bmarcnhii1-max/Insta9/releases/tag/v0.1.0-beta)
 
-An unofficial Instagram client for the iPhone 4S and first-generation iPad mini. Written in Objective-C and UIKit, Insta9 connects directly from the device. No desktop proxy or companion server is needed.
+An unofficial, native Instagram client for **legacy iPhones, iPads and iPod touch**. Built with Objective-C and UIKit, Insta9 connects directly from your device.
 
 **Built with [meow](https://github.com/sqmrak/meow) by [@sqmrak](https://github.com/sqmrak).**
 
@@ -14,14 +14,35 @@ An unofficial Instagram client for the iPhone 4S and first-generation iPad mini.
 - Switch accounts, edit your profile, manage Close Friends, and browse saved and archived posts.
 - Choose light, dark or classic appearance. Data Saver disables video preloading.
 
-## Install
+## Device compatibility
 
-The release targets **armv7**. Development devices run iOS 9.3.5 and 9.3.6. The deployment target is iOS 6.0; full compatibility with every older version has not been tested.
+| Family | Development devices | Other candidates (untested) |
+| --- | --- | --- |
+| iPhone | 4S · iOS 9.3.6 | 3GS, 4, 5, 5c |
+| iPad | mini (1st generation) · iOS 9.3.5 | iPad 2, 3, 4 |
+| iPod touch | — | 4th and 5th generations |
+
+This is a **32-bit armv7** build targeting iOS 6–9. The model list is a compatibility guide. Installation, network access and video playback depend on the device and OS. iOS 11 and later cannot run this build.
+
+## Install
 
 1. Download **one** package from [Releases](https://github.com/bmarcnhii1-max/Insta9/releases). Verify its SHA-256 against `SHA256SUMS`.
 2. **IPA:** use an installer compatible with your device and signing setup. The IPA is locally signed and has no Apple distribution profile. Stock iOS requires a valid signature and provisioning.
 3. **DEB:** on a compatible jailbroken device, open the package in your package manager and install it. Avoid installing both formats together.
 4. Launch Insta9 and sign in on the device. No account is bundled.
+
+## Optional: prepare your own session offline
+
+For manual login, paste your own `sessionid` into Insta9 on the device. For first-launch file import, download [session_file.py](https://raw.githubusercontent.com/bmarcnhii1-max/Insta9/main/tools/session_file.py) into a private, non-synced folder. Open a terminal there and run **one** command with Python 3.9+:
+
+```sh
+python3 session_file.py                 # hidden prompt
+python3 session_file.py my-session.json # existing JSON file
+```
+
+On Windows use `py -3` instead of `python3`. Never put a token on the command line. The script checks format locally and writes only `sessionid` and `ds_user_id` to `insta9-session.json`. It cannot create or renew a login, check validity online, or copy files to a device. It discards other settings and refuses to overwrite files.
+
+If you have access to the app's data container, close Insta9 and copy the file to `Documents/insta9-session.json` inside that container. The release has file sharing disabled. Import runs only with no saved accounts. The file grants access to your account: delete the desktop copy after transfer and remove the device copy if import fails. Insta9 deletes it on success.
 
 ## Beta limitations and privacy
 
