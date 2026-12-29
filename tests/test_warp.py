@@ -6,6 +6,12 @@ def src(name):
     return path.read_text(encoding="utf8") if path.exists() else ""
 
 class Warp(unittest.TestCase):
+    def test_local_media_exception(self):
+        import plistlib
+        ats = plistlib.loads(Path("Info.plist").read_bytes())["NSAppTransportSecurity"]
+        self.assertEqual(ats, {"NSExceptionDomains": {"localhost": {"NSExceptionAllowsInsecureHTTPLoads": True}}})
+        self.assertIn("http://localhost:", src("WarpMedia"))
+
     def test_private_transport(self):
         warp = src("Warp")
         for key in ("shiro_core_open(", "shiro_core_start(", "shiro_core_stop(", "SHIRO_UP",

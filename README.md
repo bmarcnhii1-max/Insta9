@@ -2,7 +2,7 @@
 
 [Русский](README.ru.md) · [Experimental WARP release](https://github.com/bmarcnhii1-max/Insta9/releases/tag/v0.2.0-warp1)
 
-**WARP preview:** tap Shiro WARP at login or WARP in Settings. Off by default. Consent registers a Cloudflare device directly; its keys stay in Keychain. New API and media requests use in-process streams, with no system VPN or daemon. DNS stays on the system resolver. Existing connections may continue. Media uses a loopback relay; redirects and some playback formats are unsupported. Toggle off/on to retry. Live registration and playback are untested.
+**WARP preview:** tap Shiro WARP at login or WARP in Settings. Off by default. Consent registers a Cloudflare device directly; its keys stay in Keychain. New API and media requests use in-process streams, with no system VPN or daemon. DNS stays on the system resolver. Existing connections may continue. Media uses a loopback relay and OpenSSL with the bundled roots; redirects and some playback formats are unsupported. Toggle off/on to retry. An isolated iPhone 4S test on iOS 9.3.6 verified registration, handshake, a byte range and the first second of a public MP4. An unauthenticated GET to i.instagram.com/robots.txt over WARP returned HTTP 301. Login and authenticated endpoints were not tested.
 
 Combined work: [GPLv3](LICENSE). Includes [Shiro v1.4.0-stable](https://github.com/sqmrak/shiro/tree/689053667e4f93026dc9f120b8699bc3746023db) core and registration roots by @sqmrak, plus [OpenSSL 3.5.9](https://github.com/openssl/openssl/releases/tag/openssl-3.5.9) (Apache-2.0). Build on Linux with the meow toolchain, curl, Perl and make. The build script downloads and verifies OpenSSL.
 

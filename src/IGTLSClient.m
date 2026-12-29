@@ -13,7 +13,7 @@
 #include <netdb.h>
 
 // Use the device's trust anchors and hostname policy before sending any HTTP data.
-BOOL IGServerTrusted(const mbedtls_ssl_context *ssl, NSString *host) {
+static BOOL IGServerTrusted(const mbedtls_ssl_context *ssl, NSString *host) {
     if (!host.length) return NO;
     NSMutableArray *chain = [NSMutableArray array];
     for (const mbedtls_x509_crt *cert = mbedtls_ssl_get_peer_cert(ssl); cert; cert = cert->next) {

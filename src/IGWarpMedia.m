@@ -2,12 +2,7 @@
 #import "IGWarp.h"
 #include <arpa/inet.h>
 #include <unistd.h>
-#include "mbedtls/ssl.h"
-#include "mbedtls/net_sockets.h"
-#include "mbedtls/ctr_drbg.h"
-#include "mbedtls/entropy.h"
-
-extern BOOL IGServerTrusted(const mbedtls_ssl_context *, NSString *);
+#include <openssl/ssl.h>
 static NSMutableDictionary *links;
 static NSMutableArray *order;
 static uint16_t port;
@@ -25,35 +20,29 @@ static BOOL output(int client, const void *bytes, size_t length) {
 
 // Forward only a single range, never local cookies or authentication headers.
 static void relay(int client, NSURL *url, NSString *verb, NSString *range) {
-    mbedtls_net_context net;
-    net.fd = IGWarpOpen(url.host);
-    if (net.fd < 0) return;
-    mbedtls_ssl_context ssl;
-    mbedtls_ssl_config cfg;
-    mbedtls_entropy_context entropy;
-    mbedtls_ctr_drbg_context rng;
-    mbedtls_ssl_init(&ssl);
-    mbedtls_ssl_config_init(&cfg);
-    mbedtls_entropy_init(&entropy);
-    mbedtls_ctr_drbg_init(&rng);
+    int fd = IGWarpOpen(url.host);
+    if (fd < 0) return;
+    SSL_CTX *ctx = SSL_CTX_new(TLS_client_method());
+    SSL *ssl = NULL;
     do {
-        if (mbedtls_ctr_drbg_seed(&rng,mbedtls_entropy_func,&entropy,NULL,0) ||
-            mbedtls_ssl_config_defaults(&cfg,MBEDTLS_SSL_IS_CLIENT,MBEDTLS_SSL_TRANSPORT_STREAM,MBEDTLS_SSL_PRESET_DEFAULT)) break;
-        mbedtls_ssl_conf_authmode(&cfg,MBEDTLS_SSL_VERIFY_OPTIONAL);
-        mbedtls_ssl_conf_rng(&cfg,mbedtls_ctr_drbg_random,&rng);
-        if (mbedtls_ssl_setup(&ssl,&cfg) || mbedtls_ssl_set_hostname(&ssl,url.host.UTF8String)) break;
-        mbedtls_ssl_set_bio(&ssl,&net,mbedtls_net_send,mbedtls_net_recv,NULL);
-        if (mbedtls_ssl_handshake(&ssl) || !IGServerTrusted(&ssl,url.host)) break;
+        NSString *roots = [[NSBundle mainBundle] pathForResource:@"shiro-roots" ofType:@"pem"];
+        if (!ctx || !roots || SSL_CTX_set_min_proto_version(ctx,TLS1_2_VERSION)!=1 ||
+            SSL_CTX_load_verify_locations(ctx,roots.fileSystemRepresentation,NULL)!=1) break;
+        SSL_CTX_set_verify(ctx,SSL_VERIFY_PEER,NULL);
+        ssl = SSL_new(ctx);
+        if (!ssl || SSL_set_fd(ssl,fd)!=1 || SSL_set_tlsext_host_name(ssl,url.host.UTF8String)!=1 ||
+            SSL_set1_host(ssl,url.host.UTF8String)!=1 || SSL_connect(ssl)!=1 ||
+            SSL_get_verify_result(ssl)!=X509_V_OK) break;
         NSRange slash = [url.absoluteString rangeOfString:@"/" options:0 range:NSMakeRange(8,url.absoluteString.length-8)];
         if (slash.location == NSNotFound) break;
         NSString *path = [url.absoluteString substringFromIndex:slash.location];
         NSString *request = [NSString stringWithFormat:@"%@ %@ HTTP/1.1\r\nHost: %@\r\n%@Connection: close\r\n\r\n",verb,path,url.host,range];
         NSData *data = [request dataUsingEncoding:NSUTF8StringEncoding];
-        if (mbedtls_ssl_write(&ssl,data.bytes,data.length) != (int)data.length) break;
+        if (SSL_write(ssl,data.bytes,data.length) != (int)data.length) break;
         NSMutableData *head = [NSMutableData data];
         unsigned char buf[8192];
         while (IGWarpEnabled()) {
-            int n = mbedtls_ssl_read(&ssl,buf,sizeof(buf));
+            int n = SSL_read(ssl,buf,sizeof(buf));
             if (n <= 0) break;
             if (!head) { if (!output(client,buf,n)) break; continue; }
             [head appendBytes:buf length:n];
@@ -77,11 +66,9 @@ static void relay(int client, NSURL *url, NSString *verb, NSString *range) {
             head = nil;
         }
     } while (0);
-    mbedtls_ssl_free(&ssl);
-    mbedtls_ssl_config_free(&cfg);
-    mbedtls_ctr_drbg_free(&rng);
-    mbedtls_entropy_free(&entropy);
-    mbedtls_net_free(&net);
+    SSL_free(ssl);
+    SSL_CTX_free(ctx);
+    close(fd);
 }
 
 static void serve(int fd) {
@@ -152,5 +139,5 @@ NSURL *IGWarpMediaURL(NSURL *source) {
         links[key] = source;
         [order addObject:key];
     }
-    return [NSURL URLWithString:[NSString stringWithFormat:@"http://127.0.0.1:%u%@",port,key]];
+    return [NSURL URLWithString:[NSString stringWithFormat:@"http://localhost:%u%@",port,key]];
 }
